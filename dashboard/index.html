@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — what a launch would be worth</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">DEFI LLAMA SNAPSHOT &middot; <span id="asOf">&mdash;</span></p>
+    <h1>Token Launch Radar</h1>
+    <p class="lede">Two hundred protocols that record no token, ranked by what a token
+    would be worth if it were priced like the tokens that already trade.
+    Every value below is this radar&rsquo;s own claim, worked out from the
+    snapshot&rsquo;s TVL, seven-day growth and age &mdash; never a prediction
+    that a token will launch, or when.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-view="board" class="active">Pre-token board</button>
+  <button type="button" data-view="live">Live tokens, for comparison</button>
+  <button type="button" data-view="method">How the value is priced</button>
+</nav>
+
+<main>
+  <section id="view-board" class="view">
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="protocol name or slug&hellip;" autocomplete="off"></label>
+      <label>Category <select id="cat"><option value="">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+      <label>Row set <select id="tier">
+        <option value="">Whole board</option>
+        <option value="W">Watchlist only</option>
+        <option value="A">Early radar</option>
+        <option value="B">Extended rows</option>
+      </select></label>
+      <label>Sort <select id="sort">
+        <option value="rank">By rank (implied value)</option>
+        <option value="tvl">By TVL</option>
+        <option value="growth">By 7-day growth</option>
+        <option value="age">By age</option>
+        <option value="name">By name</option>
+      </select></label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="table-wrap">
+      <table id="board">
+        <thead>
+          <tr>
+            <th data-sort="rank">Rank</th>
+            <th data-sort="name">Protocol</th>
+            <th data-sort="cat">Category</th>
+            <th>Chains</th>
+            <th data-sort="tvl">TVL</th>
+            <th data-sort="growth">7d</th>
+            <th data-sort="age">Age</th>
+            <th data-sort="value">Implied value</th>
+            <th>Multiple</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click any row for its detail view: the model&rsquo;s arithmetic and the six farm steps.</p>
+  </section>
+
+  <section id="view-live" class="view" hidden>
+    <p class="lede">These protocols already have a token that trades, so the radar does
+    not rank them. Their market caps are the comparables the pre-token
+    values are priced from &mdash; the market&rsquo;s own numbers, not a model&rsquo;s.</p>
+    <div class="table-wrap">
+      <table id="liveTable">
+        <thead>
+          <tr><th>Protocol</th><th>Category</th><th>Chains</th><th>TVL</th><th>Market cap</th><th>7d</th><th>Mcap / TVL</th></tr>
+        </thead>
+        <tbody id="liveRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-method" class="view" hidden>
+    <h2>How the value is priced</h2>
+    <p>For every category, the radar takes the <strong>median market-cap-to-TVL
+    ratio</strong> of the protocols in that category whose token already trades.
+    A category with few comparables is shrunk toward the global median with a
+    prior weight of 3, so one thin category cannot set a wild price, and no
+    multiple is used above 3&times; &mdash; a single token trading at 400&times;
+    its TVL must not price every pre-token peer at 100&times;. Then:</p>
+    <p class="formula">implied value = TVL &times; category multiple &times; growth factor &times; age factor &times; 0.85</p>
+    <ul>
+      <li><strong>Growth factor</strong> = 1 + clamped 7-day change (&minus;50% to +100%) &times; 0.5.</li>
+      <li><strong>Age factor</strong> = 0.75 + age (capped at 3 years) &divide; 3 years &times; 0.25; a protocol with no listing date counts as 1 year old.</li>
+      <li><strong>0.85</strong> is the pre-token haircut: a token that does not exist yet is worth less than the same flows already trading.</li>
+    </ul>
+    <h3>Category multiples from this snapshot</h3>
+    <div class="table-wrap">
+      <table id="compTable">
+        <thead><tr><th>Category</th><th>Comparables</th><th>Median mcap / TVL</th><th>Multiple used</th></tr></thead>
+        <tbody id="compRows"></tbody>
+      </table>
+    </div>
+    <p class="fine">Global median mcap / TVL across all comparables: <strong id="globalMedian">&mdash;</strong>.
+    Row sets: <strong>W</strong> watchlist (TVL &ge; $50M, no token recorded),
+    <strong>A</strong> early radar (strict launch candidates below the floor),
+    <strong>B</strong> extended rows (wrapped, bridged or staked products, ranked
+    anyway and flagged as such).</p>
+  </section>
+
+  <section id="detail" class="detail" hidden>
+    <button type="button" id="closeDetail" class="close">&times; Close detail</button>
+    <div id="detailBody"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Source: <span id="source">&mdash;</span>. The snapshot is frozen; nothing here
+  fetches or updates. Implied values are this entry&rsquo;s own claim, not a
+  price, not a prediction of a launch, and not financial advice. A protocol
+  that records no token may still have one its DefiLlama record does not carry.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
